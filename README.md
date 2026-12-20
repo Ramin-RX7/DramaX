@@ -1,82 +1,17 @@
 # DramaX
- Password and text cracking tools in Python
-> ### I am currently rebuilding Dramax from scratch. There might be some issues while working with repository
 
-<br/>
+DramaX is a planned Rust library and command-line tool for working with classical ciphers and computing and verifying message and file digests. It redesigns the original Python project around a reusable library API, with a CLI that calls the same public operations. The Python version is available in Git history as a reference for feature coverage and behavior.
 
-![Main Menu](./docs/images/MainMenu.png "Main Menu")
+## Requirements
 
+- Provide a Rust library that callers can use without depending on the CLI or terminal output.
+- Support encryption and decryption for selected classical ciphers. Document each cipher's key format, alphabet, case handling, and treatment of characters outside the alphabet. Classical ciphers are intended for education and interoperability.
+- Compute and verify digests for messages and files using maintained implementations. Require an explicit algorithm for verification and document any legacy algorithms as compatibility features.
+- Stream file inputs with bounded memory. Define how byte input and text encodings are handled.
+- Provide a CLI for the supported library operations, with clear input errors and meaningful exit codes.
+- Verify behavior with automated tests grounded in documented requirements, independently sourced expected outputs, and CLI integration checks.
+- Measure performance on representative inputs using release builds. Measure computation and file I/O separately when comparing implementations.
 
-# Introduction
-`DramaX` is a tool to help you crack passwords and encypted text easier. It supports different Hash types ([full list](#list-of-supported-hashes)), many Ciphers ([full list](#)). You can also make dictionaries with different options.
+## Status
 
-<br />
-
-# Modules
-
-## Hash Actions
-A set of actions are provided related to hashes like `Decrypting` or `Identifying`.
-
-#### List of supported hashes:
-  - md5
-  - sha1
-  - sha2 (224,256,384,512)
-  - sha3 (224,256,384,512)
-
-
-### Hash-Decrypter
-
-You can decrypt hashed text with this tool. For supported hashes see [here](#list-of-supported-hashes)
-  - Step 1:
-    - First you need to enter your hashed text
-  - Step 2:
-    - Select the hash method you text is encrypted (if you do not know about the hash type, check [here](#hash-identifiers) section)
-  - Step 3:
-    - Now you need to pass `path` of your dictionary files (absolute path is prefered incase you are not sure where is your current working directory)
-    - Keep entering you dictionaries. when you are done, enter `end` to go to next stage
-    - Now DramaX starts searching for your word
-
-<!-- <br /> -->
-
-### Hash-Generator
-This is a very simple tool. Only thing you need to do is to enter the text you want to hash and it will generate the hashed text for all [supported](#list-of-supported-hashes) hashes.
-
-<!-- <br /> -->
-
-### Hash-Identifiers
-If you are not sure about the method your text has been hashed, this module is useful. Currently there are 3 hash-identifiers in the repository. Pick the one that you prefer and then enter your hashed text to see the predictions about it.
-
-Link to original repositories of these hash identifiers:
-  - [psypanda/hashID](https://github.com/psypanda/hashID)
-  - [blackploit/hash-identifier](https://github.com/blackploit/hash-identifier)
-  - [AnimeshShaw/Hash-Algorithm-Identifier](https://github.com/AnimeshShaw/Hash-Algorithm-Identifier)
-
-<br />
-
-
-## Dictionaries
-
-Dictionaries are useful in several cases like measuring password securities, bruteforcing. etc.
-This module provides several functionalities to create dictionaries
-
-### Dictionary Creator
-You can create dictionaries with `DictionaryCreator` tool in this module.
-  - Step 1:
-    - Enter the character list you want your dictionary to contain. *(Note that duplicate characters are **not** skipped)*
-  - Step 2:
-    - Enter maximum length of your dictionary words. It should be and integer higher than 0.
-  - Step 3:
-    - Now enter the file path you want to save your dictionary
-  - Step 4:
-    - If your dictionary is too large (like more than 50 million words), it is better to use save memory option
-  - Step 5:
-    - Now just wait until all possible combinations are computed and your dictionary file be created
-
-
-<br />
-<br />
-
-
-## Contributing:
-###  - There are quite a few tasks in [`Todo.tasks`](https://github.com/Ramin-RX7/VSCode-Todo/blob/main/TODO.tasks) you can help doing them.
-###  - One of the main things that need to be done is implementation of ciphers in other languages (since python is slow). Preferred languages are `rust` and `c++`.
+The rewrite begins with this documentation. The Cargo package, library, CLI, and test suite are planned. See [AGENTS.md](AGENTS.md) for feature definitions and command status.
