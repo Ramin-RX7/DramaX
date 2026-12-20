@@ -13,9 +13,9 @@ Build the Rust edition around a reusable library and a thin CLI. Select useful b
 | Classical ciphers | Encrypt and decrypt with an explicit cipher and key. Document the alphabet, case handling, unsupported characters, and invalid keys for each supported cipher. | Planned |
 | Message digests | Compute a digest from bytes using an explicitly selected algorithm. Document text encoding at interfaces that accept text. | Planned |
 | File digests and verification | Compute file digests with bounded memory and verify them against an expected digest. Report a malformed digest, a mismatch, and an I/O failure distinctly. | Planned |
-| Command-line interface | Expose supported library operations with help text, readable errors, and documented exit codes. | Planned |
+| Command-line interface | Expose supported library operations with help text, readable errors, and documented exit codes. | Help and version flags available. Usage errors exit with code 2. Library commands are planned. |
 
-The first implementation milestone is a Cargo package with one classical cipher and one file digest workflow exposed through the library and CLI, with tests for both. Choose the initial algorithms when defining that milestone.
+The Cargo package has a library target in `src/lib.rs`, a CLI in `src/main.rs`, and CLI integration tests in `tests/`. The first feature milestone is one classical cipher and one file digest workflow exposed through the library and CLI, with tests for both. Choose the initial algorithms when defining that milestone.
 
 ## Code and documentation
 
@@ -34,14 +34,14 @@ The first implementation milestone is a Cargo package with one classical cipher 
 
 ## Run and test commands
 
-This branch currently contains documentation and the license. The commands below become available after the corresponding Cargo targets are created. Run them from the repository root.
+Run these commands from the repository root. `rust-toolchain.toml` selects stable Rust with Rustfmt and Clippy.
 
 | Task | Command | Status |
 | --- | --- | --- |
-| Run the CLI | `cargo run -- --help` | Pending CLI target |
-| Run tests | `cargo test` | Pending Cargo package and tests |
-| Check formatting | `cargo fmt --check` | Pending Cargo package |
-| Run Clippy | `cargo clippy --all-targets` | Pending Cargo package |
+| Run the CLI | `cargo run -- --help` | Available |
+| Run tests | `cargo test` | Available |
+| Check formatting | `cargo fmt --check` | Available |
+| Run Clippy | `cargo clippy --all-targets` | Available |
 
 ## Keep this guide current
 

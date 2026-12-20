@@ -14,4 +14,11 @@ DramaX is a planned Rust library and command-line tool for working with classica
 
 ## Status
 
-The rewrite begins with this documentation. The Cargo package, library, CLI, and test suite are planned. See [AGENTS.md](AGENTS.md) for feature definitions and command status.
+The Cargo package contains a library target and a CLI with help and version flags. Classical ciphers and digest operations are planned. Use stable Rust to build and test the project.
+
+```sh
+cargo run -- --help
+cargo test
+```
+
+See [AGENTS.md](AGENTS.md) for feature definitions and contributor commands.
