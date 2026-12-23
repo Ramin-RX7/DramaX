@@ -1,4 +1,4 @@
-use dramax::ciphers::{Alphabet, Caesar, Cipher, CipherError};
+use dramax::ciphers::{Alphabet, Caesar, Cipher, CipherError, Rot13};
 
 #[test]
 fn caesar_preserves_case_and_leaves_other_characters_in_place() {
@@ -30,6 +30,18 @@ fn caesar_matches_custom_unicode_alphabet_exactly() {
     let cipher = Caesar::with_alphabet(1, alphabet);
     assert_eq!(cipher.encrypt("aA-🙂ä").unwrap(), "A🙂-aä");
     assert_eq!(cipher.decrypt("A🙂-aä").unwrap(), "aA-🙂ä");
+}
+
+#[test]
+fn rot13_matches_known_text_in_both_directions() {
+    assert_eq!(
+        Rot13.encrypt("Hello, World! 123 🐋").unwrap(),
+        "Uryyb, Jbeyq! 123 🐋"
+    );
+    assert_eq!(
+        Rot13.decrypt("Uryyb, Jbeyq! 123 🐋").unwrap(),
+        "Hello, World! 123 🐋"
+    );
 }
 
 #[test]

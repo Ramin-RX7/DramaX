@@ -4,8 +4,10 @@ use std::collections::HashMap;
 use std::{error::Error, fmt};
 
 mod caesar;
+mod rot13;
 
 pub use caesar::Caesar;
+pub use rot13::Rot13;
 
 const ASCII_ALPHABET_LEN: usize = 26;
 
