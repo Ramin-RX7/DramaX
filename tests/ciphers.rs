@@ -1,6 +1,22 @@
 use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13, Vigenere};
 
 #[test]
+fn columnar_transposition_handles_uneven_rows_and_duplicate_key_letters() {
+    use dramax::ciphers::ColumnarTransposition;
+
+    let cipher = ColumnarTransposition::new("BaNaNa").unwrap();
+    assert_eq!(cipher.encrypt("ATTACKATDAWN").unwrap(), "TTAAKNAATDCW");
+    assert_eq!(cipher.decrypt("TTAAKNAATDCW").unwrap(), "ATTACKATDAWN");
+    assert_eq!(cipher.encrypt("aβ🙂!Z").unwrap(), "β!a🙂Z");
+    assert_eq!(cipher.decrypt("β!a🙂Z").unwrap(), "aβ🙂!Z");
+    assert_eq!(cipher.encrypt("").unwrap(), "");
+    assert!(matches!(
+        ColumnarTransposition::new(""),
+        Err(CipherError::EmptyKey)
+    ));
+}
+
+#[test]
 fn rail_fence_matches_a_three_rail_known_answer() {
     use dramax::ciphers::RailFence;
 
