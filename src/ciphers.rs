@@ -5,6 +5,7 @@ use std::{error::Error, fmt};
 
 mod affine;
 mod atbash;
+mod autokey;
 mod beaufort;
 mod caesar;
 mod keyword;
@@ -14,6 +15,7 @@ mod vigenere;
 
 pub use affine::Affine;
 pub use atbash::Atbash;
+pub use autokey::Autokey;
 pub use beaufort::Beaufort;
 pub use caesar::Caesar;
 pub use keyword::Keyword;

@@ -1,6 +1,20 @@
 use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13, Vigenere};
 
 #[test]
+fn autokey_matches_plaintext_feedback_vector() {
+    use dramax::ciphers::Autokey;
+
+    let cipher = Autokey::new("QUEENLY").unwrap();
+    assert_eq!(cipher.encrypt("ATTACK AT DAWN").unwrap(), "QNXEPV YT WTWP");
+    assert_eq!(cipher.decrypt("QNXEPV YT WTWP").unwrap(), "ATTACK AT DAWN");
+
+    let cipher = Autokey::with_alphabet("β", Alphabet::new("αβ🙂").unwrap()).unwrap();
+    assert_eq!(cipher.encrypt("α-αβ🙂").unwrap(), "β-αβα");
+    assert_eq!(cipher.decrypt("β-αβα").unwrap(), "α-αβ🙂");
+    assert!(matches!(Autokey::new(""), Err(CipherError::EmptyKey)));
+}
+
+#[test]
 fn beaufort_matches_the_aca_known_answer() {
     use dramax::ciphers::Beaufort;
 
