@@ -1,6 +1,24 @@
 use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13, Vigenere};
 
 #[test]
+fn gronsfeld_repeats_digits_and_preserves_leading_zero() {
+    use dramax::ciphers::Gronsfeld;
+
+    let cipher = Gronsfeld::new("012").unwrap();
+    assert_eq!(cipher.encrypt("Ab-cZ!").unwrap(), "Ac-eZ!");
+    assert_eq!(cipher.decrypt("Ac-eZ!").unwrap(), "Ab-cZ!");
+
+    let cipher = Gronsfeld::with_alphabet("91", Alphabet::new("αβ🙂").unwrap()).unwrap();
+    assert_eq!(cipher.encrypt("α-β🙂").unwrap(), "α-🙂🙂");
+    assert_eq!(cipher.decrypt("α-🙂🙂").unwrap(), "α-β🙂");
+    assert!(matches!(Gronsfeld::new(""), Err(CipherError::EmptyKey)));
+    assert!(matches!(
+        Gronsfeld::new("١"),
+        Err(CipherError::InvalidKeyCharacter('١'))
+    ));
+}
+
+#[test]
 fn autokey_matches_plaintext_feedback_vector() {
     use dramax::ciphers::Autokey;
 
