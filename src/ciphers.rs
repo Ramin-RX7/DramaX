@@ -7,12 +7,14 @@ mod affine;
 mod atbash;
 mod caesar;
 mod rot13;
+mod simple_substitution;
 mod vigenere;
 
 pub use affine::Affine;
 pub use atbash::Atbash;
 pub use caesar::Caesar;
 pub use rot13::Rot13;
+pub use simple_substitution::SimpleSubstitution;
 pub use vigenere::Vigenere;
 
 const ASCII_ALPHABET_LEN: usize = 26;
@@ -117,6 +119,22 @@ fn ascii_position(character: char) -> Option<usize> {
     } else {
         None
     }
+}
+
+fn key_positions(key: &str, alphabet: Option<&Alphabet>) -> Result<Vec<usize>, CipherError> {
+    if key.is_empty() {
+        return Err(CipherError::EmptyKey);
+    }
+
+    key.chars()
+        .map(|character| {
+            let position = match alphabet {
+                Some(alphabet) => alphabet.position(character),
+                None => ascii_position(character),
+            };
+            position.ok_or(CipherError::InvalidKeyCharacter(character))
+        })
+        .collect()
 }
 
 fn transform(

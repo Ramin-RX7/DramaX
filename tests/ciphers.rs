@@ -1,6 +1,37 @@
 use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13, Vigenere};
 
 #[test]
+fn simple_substitution_uses_forward_and_inverse_permutations() {
+    use dramax::ciphers::SimpleSubstitution;
+
+    let cipher = SimpleSubstitution::new("qwertyuiopasdfghjklzxcvbnm").unwrap();
+    assert_eq!(cipher.encrypt("Abc xyz?").unwrap(), "Qwe bnm?");
+    assert_eq!(cipher.decrypt("Qwe bnm?").unwrap(), "Abc xyz?");
+
+    let cipher = SimpleSubstitution::with_alphabet("🙂αβ", Alphabet::new("αβ🙂").unwrap()).unwrap();
+    assert_eq!(cipher.encrypt("α-β🙂").unwrap(), "🙂-αβ");
+    assert_eq!(cipher.decrypt("🙂-αβ").unwrap(), "α-β🙂");
+}
+
+#[test]
+fn simple_substitution_rejects_non_permutation_keys() {
+    use dramax::ciphers::SimpleSubstitution;
+
+    assert!(matches!(
+        SimpleSubstitution::new("ABC"),
+        Err(CipherError::InvalidKey(_))
+    ));
+    assert!(matches!(
+        SimpleSubstitution::new("abcdefghijklmnopqrstuvwxya"),
+        Err(CipherError::InvalidKey(_))
+    ));
+    assert!(matches!(
+        SimpleSubstitution::new("abcdefghijklmnopqrstuvwxy?"),
+        Err(CipherError::InvalidKeyCharacter('?'))
+    ));
+}
+
+#[test]
 fn affine_matches_known_answer_and_validates_inverse() {
     use dramax::ciphers::Affine;
 
