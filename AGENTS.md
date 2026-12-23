@@ -12,7 +12,7 @@ Build the Rust edition around a reusable library and a thin CLI. Select useful b
 | --- | --- | --- |
 | Classical ciphers | Encrypt and decrypt with an explicit cipher and key. Document the alphabet, case handling, unsupported characters, and invalid keys for each supported cipher. | Planned |
 | Message digests | Compute a digest from bytes using an explicitly selected algorithm. Hash text as UTF-8. | Available for MD5, SHA-1, SHA-2, and SHA-3. |
-| File digests and verification | Compute file digests with bounded memory and verify them against an expected digest. Report a malformed digest, a mismatch, and an I/O failure distinctly. | Planned |
+| File digests and verification | Compute file digests with bounded memory and verify them against an expected digest. Report a malformed digest, a mismatch, and an I/O failure distinctly. | Streaming file digests available. Verification is planned. |
 | Command-line interface | Expose supported library operations with help text, readable errors, and documented exit codes. | Help and version flags available. Usage errors exit with code 2. Library commands are planned. |
 
 The Cargo package has a library target in `src/lib.rs`, a CLI in `src/main.rs`, and integration tests in `tests/`. Develop and test the library features first. Begin CLI feature development after the library phase.
@@ -35,6 +35,8 @@ The Cargo package has a library target in `src/lib.rs`, a CLI in `src/main.rs`, 
 ## Run and test commands
 
 Run these commands from the repository root. `rust-toolchain.toml` selects stable Rust with Rustfmt and Clippy.
+
+On `x86_64-pc-windows-gnu`, put the MinGW-w64 Binutils directory containing `dlltool.exe` and `as.exe` on `PATH` before building or testing.
 
 | Task | Command | Status |
 | --- | --- | --- |

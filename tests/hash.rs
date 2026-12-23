@@ -1,4 +1,7 @@
-use dramax::hash::{HashAlgorithm, hash_bytes, hash_text};
+use std::fs;
+use std::io::ErrorKind;
+
+use dramax::hash::{HashAlgorithm, hash_bytes, hash_file, hash_text};
 
 #[test]
 fn hashes_known_message_with_every_algorithm() {
@@ -63,4 +66,32 @@ fn hashes_exact_text_and_raw_bytes() {
         hash_bytes(Sha256, b""),
         "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     );
+}
+
+#[test]
+fn hashes_empty_file_and_binary_file_spanning_many_reads() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("bytes.bin");
+    let bytes: Vec<_> = (0..=u8::MAX).cycle().take(262_400).collect();
+    fs::write(&path, bytes).unwrap();
+
+    assert_eq!(
+        hash_file(HashAlgorithm::Sha256, &path).unwrap(),
+        "85e1298a87a2077b5de87c6ea60e77be9ceba06f955c51b73676ee5a71f1187f"
+    );
+
+    fs::write(&path, []).unwrap();
+    assert_eq!(
+        hash_file(HashAlgorithm::Sha256, &path).unwrap(),
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    );
+}
+
+#[test]
+fn file_hash_returns_missing_file_error() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("missing");
+
+    let error = hash_file(HashAlgorithm::Sha256, path).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::NotFound);
 }
