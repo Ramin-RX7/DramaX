@@ -1,7 +1,8 @@
 //! Message and file checksums. MD5 and SHA-1 are for legacy compatibility.
 
+use std::collections::BTreeMap;
 use std::fs::File;
-use std::io::{self, Read};
+use std::io::{self, Read, Write};
 use std::path::Path;
 
 use digest::DynDigest;
@@ -28,6 +29,22 @@ pub enum HashAlgorithm {
 }
 
 impl HashAlgorithm {
+    /// Returns the canonical algorithm label used in exported digests.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Md5 => "md5",
+            Self::Sha1 => "sha1",
+            Self::Sha224 => "sha224",
+            Self::Sha256 => "sha256",
+            Self::Sha384 => "sha384",
+            Self::Sha512 => "sha512",
+            Self::Sha3_224 => "sha3-224",
+            Self::Sha3_256 => "sha3-256",
+            Self::Sha3_384 => "sha3-384",
+            Self::Sha3_512 => "sha3-512",
+        }
+    }
+
     fn new_hasher(self) -> Box<dyn DynDigest> {
         match self {
             Self::Md5 => Box::new(Md5::default()),
@@ -79,4 +96,71 @@ fn update_from_file(path: &Path, hasher: &mut dyn DynDigest) -> io::Result<()> {
             Err(error) => return Err(error),
         }
     }
+}
+
+/// File format for exporting one text input's digests.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DigestExportFormat {
+    /// One `algorithm: digest` line per algorithm, in the supplied order.
+    Text,
+    /// A JSON object mapping algorithm names to lowercase hexadecimal digests.
+    Json,
+}
+
+/// Exports digests of the text's exact UTF-8 bytes to a new file.
+///
+/// # Errors
+///
+/// An empty list or a repeated algorithm returns [`io::ErrorKind::InvalidInput`].
+/// An existing destination returns [`io::ErrorKind::AlreadyExists`]. Other
+/// filesystem errors are returned to the caller.
+pub fn export_text_digests(
+    text: &str,
+    algorithms: &[HashAlgorithm],
+    destination: impl AsRef<Path>,
+    format: DigestExportFormat,
+) -> io::Result<()> {
+    if algorithms.is_empty() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "select at least one digest algorithm",
+        ));
+    }
+    for (index, algorithm) in algorithms.iter().enumerate() {
+        if algorithms[..index].contains(algorithm) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("duplicate digest algorithm: {}", algorithm.name()),
+            ));
+        }
+    }
+
+    let destination = destination.as_ref();
+    let parent = destination
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let mut temporary = tempfile::NamedTempFile::new_in(parent)?;
+    let digests = algorithms
+        .iter()
+        .map(|&algorithm| (algorithm.name(), hash_text(algorithm, text)));
+
+    match format {
+        DigestExportFormat::Text => {
+            for (name, digest) in digests {
+                writeln!(temporary, "{name}: {digest}")?;
+            }
+        }
+        DigestExportFormat::Json => {
+            let object: BTreeMap<_, _> = digests.collect();
+            serde_json::to_writer(&mut temporary, &object)?;
+            writeln!(temporary)?;
+        }
+    }
+
+    temporary.as_file().sync_all()?;
+    temporary
+        .persist_noclobber(destination)
+        .map_err(|error| error.error)?;
+    Ok(())
 }

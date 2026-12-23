@@ -12,6 +12,7 @@ Build the Rust edition around a reusable library and a thin CLI. Select useful b
 | --- | --- | --- |
 | Classical ciphers | Encrypt and decrypt with an explicit cipher and key. Document the alphabet, case handling, unsupported characters, and invalid keys for each supported cipher. | Planned |
 | Message digests | Compute a digest from bytes using an explicitly selected algorithm. Hash text as UTF-8. | Available for MD5, SHA-1, SHA-2, and SHA-3. |
+| Text digest export | Write digests of one UTF-8 text input as labeled plain text or JSON. Require distinct algorithms and create a new destination file. | Available. |
 | File digests and verification | Compute file digests with bounded memory and verify them against an expected digest. Report a malformed digest, a mismatch, and an I/O failure distinctly. | Streaming file digests available. Verification is planned. |
 | Command-line interface | Expose supported library operations with help text, readable errors, and documented exit codes. | Help and version flags available. Usage errors exit with code 2. Library commands are planned. |
 

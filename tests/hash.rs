@@ -1,7 +1,9 @@
 use std::fs;
 use std::io::ErrorKind;
 
-use dramax::hash::{HashAlgorithm, hash_bytes, hash_file, hash_text};
+use dramax::hash::{
+    DigestExportFormat, HashAlgorithm, export_text_digests, hash_bytes, hash_file, hash_text,
+};
 
 #[test]
 fn hashes_known_message_with_every_algorithm() {
@@ -94,4 +96,72 @@ fn file_hash_returns_missing_file_error() {
 
     let error = hash_file(HashAlgorithm::Sha256, path).unwrap_err();
     assert_eq!(error.kind(), ErrorKind::NotFound);
+}
+
+#[test]
+fn exports_labeled_text_in_requested_order() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("digests.txt");
+    let algorithms = [HashAlgorithm::Sha3_256, HashAlgorithm::Md5];
+
+    export_text_digests("abc", &algorithms, &path, DigestExportFormat::Text).unwrap();
+
+    assert_eq!(
+        fs::read_to_string(path).unwrap(),
+        concat!(
+            "sha3-256: 3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532\n",
+            "md5: 900150983cd24fb0d6963f7d28e17f72\n",
+        )
+    );
+}
+
+#[test]
+fn exports_named_json_digests() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("digests.json");
+    let algorithms = [HashAlgorithm::Sha256, HashAlgorithm::Sha3_256];
+
+    export_text_digests("abc", &algorithms, &path, DigestExportFormat::Json).unwrap();
+
+    let actual: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    assert_eq!(
+        actual,
+        serde_json::json!({
+            "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            "sha3-256": "3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532",
+        })
+    );
+}
+
+#[test]
+fn rejects_empty_and_duplicate_selections_without_creating_a_file() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("digests.json");
+    let duplicate_algorithms = [HashAlgorithm::Sha256, HashAlgorithm::Sha256];
+
+    for algorithms in [&[][..], &duplicate_algorithms[..]] {
+        let error =
+            export_text_digests("abc", algorithms, &path, DigestExportFormat::Json).unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::InvalidInput);
+    }
+    assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 0);
+}
+
+#[test]
+fn leaves_existing_export_untouched() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("existing.txt");
+    fs::write(&path, "original contents").unwrap();
+
+    let error = export_text_digests(
+        "abc",
+        &[HashAlgorithm::Sha256],
+        &path,
+        DigestExportFormat::Text,
+    )
+    .unwrap_err();
+
+    assert_eq!(error.kind(), ErrorKind::AlreadyExists);
+    assert_eq!(fs::read_to_string(path).unwrap(), "original contents");
+    assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 1);
 }
