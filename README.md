@@ -14,7 +14,9 @@ DramaX is a planned Rust library and command-line tool for working with classica
 
 ## Status
 
-The Rust library computes text, byte, and file digests with MD5, SHA-1, SHA-2, and SHA-3. MD5 and SHA-1 are provided for legacy checksums. File inputs are streamed with bounded memory. Verify a file using an explicit algorithm and a hexadecimal digest. Verification distinguishes a checksum mismatch from malformed input and file I/O errors. Classical ciphers are planned.
+The Rust library computes text, byte, and file digests with MD5, SHA-1, SHA-2, and SHA-3. MD5 and SHA-1 are provided for legacy checksums. File inputs are streamed with bounded memory. Verify a file using an explicit algorithm and a hexadecimal digest. Verification distinguishes a checksum mismatch from malformed input and file I/O errors.
+
+The library provides Caesar encryption and decryption through the `Cipher` trait. The default ASCII alphabet preserves letter case and leaves other characters unchanged. Caesar also accepts an ordered custom Unicode alphabet that matches characters exactly.
 
 Export digests of one text input to a new file as labeled plain text or JSON. Plain text follows the order of the selected algorithms. JSON uses algorithm names as object keys.
 

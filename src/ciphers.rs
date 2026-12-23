@@ -1,0 +1,144 @@
+//! Classical ciphers for education and interoperability.
+
+use std::collections::HashMap;
+use std::{error::Error, fmt};
+
+mod caesar;
+
+pub use caesar::Caesar;
+
+const ASCII_ALPHABET_LEN: usize = 26;
+
+/// A configured text cipher, including any key and alphabet it needs.
+pub trait Cipher {
+    /// Encrypts the supplied plaintext according to this cipher's text rules.
+    fn encrypt(&self, plaintext: &str) -> Result<String, CipherError>;
+
+    /// Decrypts the supplied ciphertext according to this cipher's text rules.
+    fn decrypt(&self, ciphertext: &str) -> Result<String, CipherError>;
+}
+
+/// An error constructing or using a text cipher.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum CipherError {
+    /// A custom alphabet contains no characters.
+    EmptyAlphabet,
+    /// A character occurs more than once in the custom alphabet.
+    DuplicateAlphabetCharacter(char),
+    /// A cipher requires a nonempty key.
+    EmptyKey,
+    /// A character in the key does not belong to the selected alphabet.
+    InvalidKeyCharacter(char),
+    /// The input text violates a requirement of the configured cipher.
+    InvalidInput(String),
+}
+
+impl fmt::Display for CipherError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::EmptyAlphabet => {
+                formatter.write_str("alphabet must contain at least one character")
+            }
+            Self::DuplicateAlphabetCharacter(character) => {
+                write!(
+                    formatter,
+                    "alphabet contains duplicate character {character:?}"
+                )
+            }
+            Self::EmptyKey => formatter.write_str("key must contain at least one character"),
+            Self::InvalidKeyCharacter(character) => {
+                write!(
+                    formatter,
+                    "key character {character:?} is outside the alphabet"
+                )
+            }
+            Self::InvalidInput(message) => write!(formatter, "invalid cipher input: {message}"),
+        }
+    }
+}
+
+impl Error for CipherError {}
+
+/// An ordered set of unique Unicode characters matched exactly, including case.
+#[derive(Clone, Debug)]
+pub struct Alphabet {
+    characters: Vec<char>,
+    positions: HashMap<char, usize>,
+}
+
+impl Alphabet {
+    /// Creates an alphabet in the order given by `symbols`.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `symbols` is empty or contains a repeated character.
+    pub fn new(symbols: &str) -> Result<Self, CipherError> {
+        if symbols.is_empty() {
+            return Err(CipherError::EmptyAlphabet);
+        }
+
+        let mut characters = Vec::new();
+        let mut positions = HashMap::new();
+        for character in symbols.chars() {
+            if positions.insert(character, characters.len()).is_some() {
+                return Err(CipherError::DuplicateAlphabetCharacter(character));
+            }
+            characters.push(character);
+        }
+        Ok(Self {
+            characters,
+            positions,
+        })
+    }
+
+    fn len(&self) -> usize {
+        self.characters.len()
+    }
+
+    fn position(&self, character: char) -> Option<usize> {
+        self.positions.get(&character).copied()
+    }
+}
+
+fn ascii_position(character: char) -> Option<usize> {
+    if character.is_ascii_alphabetic() {
+        Some(usize::from(character.to_ascii_lowercase() as u8 - b'a'))
+    } else {
+        None
+    }
+}
+
+fn transform(
+    text: &str,
+    alphabet: Option<&Alphabet>,
+    mut map_position: impl FnMut(usize) -> usize,
+) -> String {
+    let mut output = String::with_capacity(text.len());
+
+    if let Some(alphabet) = alphabet {
+        output.extend(
+            text.chars()
+                .map(|character| match alphabet.position(character) {
+                    Some(position) => alphabet.characters[map_position(position)],
+                    None => character,
+                }),
+        );
+    } else {
+        output.extend(
+            text.chars()
+                .map(|character| match ascii_position(character) {
+                    Some(position) => {
+                        let base = if character.is_ascii_uppercase() {
+                            b'A'
+                        } else {
+                            b'a'
+                        };
+                        char::from(base + map_position(position) as u8)
+                    }
+                    None => character,
+                }),
+        );
+    }
+
+    output
+}
