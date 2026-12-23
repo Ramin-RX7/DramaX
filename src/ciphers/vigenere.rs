@@ -1,11 +1,10 @@
-use super::{ASCII_ALPHABET_LEN, Alphabet, Cipher, CipherError, ascii_position, transform};
+use super::{Alphabet, Cipher, CipherError, key_positions, repeat_key_transform};
 
 /// Applies a repeating sequence of shifts defined by a text key.
 /// The key advances only for characters in the selected alphabet.
 #[derive(Clone)]
 pub struct Vigenere {
     shifts: Vec<usize>,
-    alphabet_len: usize,
     alphabet: Option<Alphabet>,
 }
 
@@ -31,47 +30,27 @@ impl Vigenere {
     }
 
     fn configured(key: &str, alphabet: Option<Alphabet>) -> Result<Self, CipherError> {
-        if key.is_empty() {
-            return Err(CipherError::EmptyKey);
-        }
-
-        let shifts = key
-            .chars()
-            .map(|character| {
-                let position = match &alphabet {
-                    Some(alphabet) => alphabet.position(character),
-                    None => ascii_position(character),
-                };
-                position.ok_or(CipherError::InvalidKeyCharacter(character))
-            })
-            .collect::<Result<_, _>>()?;
-
-        let alphabet_len = alphabet.as_ref().map_or(ASCII_ALPHABET_LEN, Alphabet::len);
-        Ok(Self {
-            shifts,
-            alphabet_len,
-            alphabet,
-        })
-    }
-
-    fn apply(&self, text: &str, map_position: impl Fn(usize, usize) -> usize) -> String {
-        let mut key_index = 0;
-        transform(text, self.alphabet.as_ref(), |position| {
-            let shift = self.shifts[key_index];
-            key_index = (key_index + 1) % self.shifts.len();
-            map_position(position, shift) % self.alphabet_len
-        })
+        let shifts = key_positions(key, alphabet.as_ref())?;
+        Ok(Self { shifts, alphabet })
     }
 }
 
 impl Cipher for Vigenere {
     fn encrypt(&self, plaintext: &str) -> Result<String, CipherError> {
-        Ok(self.apply(plaintext, |position, shift| position + shift))
+        Ok(repeat_key_transform(
+            plaintext,
+            self.alphabet.as_ref(),
+            &self.shifts,
+            |position, shift, _| position + shift,
+        ))
     }
 
     fn decrypt(&self, ciphertext: &str) -> Result<String, CipherError> {
-        Ok(self.apply(ciphertext, |position, shift| {
-            position + self.alphabet_len - shift
-        }))
+        Ok(repeat_key_transform(
+            ciphertext,
+            self.alphabet.as_ref(),
+            &self.shifts,
+            |position, shift, len| position + len - shift,
+        ))
     }
 }

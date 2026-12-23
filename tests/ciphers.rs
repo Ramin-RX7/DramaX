@@ -1,6 +1,24 @@
 use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13, Vigenere};
 
 #[test]
+fn beaufort_matches_the_aca_known_answer() {
+    use dramax::ciphers::Beaufort;
+
+    let cipher = Beaufort::new("RECIPROCAL").unwrap();
+    assert_eq!(
+        cipher.encrypt("C EQUALS K MINUS P").unwrap(),
+        "P AMOPGW S ODEKK T"
+    );
+    assert_eq!(
+        cipher.decrypt("P AMOPGW S ODEKK T").unwrap(),
+        "C EQUALS K MINUS P"
+    );
+    let cipher = Beaufort::with_alphabet("β🙂", Alphabet::new("αβ🙂").unwrap()).unwrap();
+    assert_eq!(cipher.encrypt("α-αβ").unwrap(), "β-🙂α");
+    assert_eq!(cipher.decrypt("β-🙂α").unwrap(), "α-αβ");
+}
+
+#[test]
 fn keyword_keeps_first_occurrences_and_appends_unused_letters() {
     use dramax::ciphers::Keyword;
 

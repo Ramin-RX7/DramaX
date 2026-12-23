@@ -5,6 +5,7 @@ use std::{error::Error, fmt};
 
 mod affine;
 mod atbash;
+mod beaufort;
 mod caesar;
 mod keyword;
 mod rot13;
@@ -13,6 +14,7 @@ mod vigenere;
 
 pub use affine::Affine;
 pub use atbash::Atbash;
+pub use beaufort::Beaufort;
 pub use caesar::Caesar;
 pub use keyword::Keyword;
 pub use rot13::Rot13;
@@ -172,4 +174,19 @@ fn transform(
     }
 
     output
+}
+
+fn repeat_key_transform(
+    text: &str,
+    alphabet: Option<&Alphabet>,
+    key: &[usize],
+    mut operation: impl FnMut(usize, usize, usize) -> usize,
+) -> String {
+    let alphabet_len = alphabet.map_or(ASCII_ALPHABET_LEN, Alphabet::len);
+    let mut key_index = 0;
+    transform(text, alphabet, |position| {
+        let shift = key[key_index];
+        key_index = (key_index + 1) % key.len();
+        operation(position, shift, alphabet_len) % alphabet_len
+    })
 }
