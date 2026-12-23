@@ -1,6 +1,42 @@
 use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13, Vigenere};
 
 #[test]
+fn polybius_matches_keyed_and_unkeyed_coordinate_vectors() {
+    use dramax::ciphers::Polybius;
+
+    let unkeyed = Polybius::new();
+    assert_eq!(unkeyed.encrypt("Jig!").unwrap(), "242422");
+    assert_eq!(unkeyed.decrypt("24 24\n22").unwrap(), "IIG");
+    assert_eq!(unkeyed.decrypt("").unwrap(), "");
+
+    // The National Museums Scotland example uses the opposite coordinate order.
+    let keyed = Polybius::with_keyword("POLYBIUS").unwrap();
+    assert_eq!(keyed.encrypt("Example").unwrap(), "32542442111332");
+    assert_eq!(keyed.decrypt("32542442111332").unwrap(), "EXAMPLE");
+}
+
+#[test]
+fn polybius_rejects_bad_coordinates_and_unsupported_plaintext() {
+    use dramax::ciphers::Polybius;
+
+    let cipher = Polybius::new();
+    for invalid in ["15 3", "10", "66", "a1"] {
+        assert!(matches!(
+            cipher.decrypt(invalid),
+            Err(CipherError::InvalidInput(_))
+        ));
+    }
+    assert!(matches!(
+        cipher.encrypt("Room 2"),
+        Err(CipherError::InvalidInput(_))
+    ));
+    assert!(matches!(
+        Polybius::with_keyword(""),
+        Err(CipherError::EmptyKey)
+    ));
+}
+
+#[test]
 fn columnar_transposition_handles_uneven_rows_and_duplicate_key_letters() {
     use dramax::ciphers::ColumnarTransposition;
 
