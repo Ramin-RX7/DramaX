@@ -1,6 +1,20 @@
 use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13, Vigenere};
 
 #[test]
+fn keyword_keeps_first_occurrences_and_appends_unused_letters() {
+    use dramax::ciphers::Keyword;
+
+    let cipher = Keyword::new("Balloon").unwrap();
+    assert_eq!(cipher.encrypt("AbCdEfG!").unwrap(), "BaLoNcD!");
+    assert_eq!(cipher.decrypt("BaLoNcD!").unwrap(), "AbCdEfG!");
+    assert!(matches!(Keyword::new(""), Err(CipherError::EmptyKey)));
+
+    let cipher = Keyword::with_alphabet("🙂🙂", Alphabet::new("αβ🙂").unwrap()).unwrap();
+    assert_eq!(cipher.encrypt("α-β🙂").unwrap(), "🙂-αβ");
+    assert_eq!(cipher.decrypt("🙂-αβ").unwrap(), "α-β🙂");
+}
+
+#[test]
 fn simple_substitution_uses_forward_and_inverse_permutations() {
     use dramax::ciphers::SimpleSubstitution;
 
