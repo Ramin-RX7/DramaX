@@ -2,7 +2,8 @@ use std::fs;
 use std::io::ErrorKind;
 
 use dramax::hash::{
-    DigestExportFormat, HashAlgorithm, export_text_digests, hash_bytes, hash_file, hash_text,
+    DigestExportFormat, HashAlgorithm, VerifyFileError, export_text_digests, hash_bytes, hash_file,
+    hash_text, verify_file,
 };
 
 #[test]
@@ -47,8 +48,21 @@ fn hashes_known_message_with_every_algorithm() {
         ),
     ];
 
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("known-message");
+    fs::write(&path, b"abc").unwrap();
+
     for (algorithm, expected) in vectors {
         assert_eq!(hash_text(algorithm, "abc"), expected, "{algorithm:?}");
+        assert_eq!(
+            hash_file(algorithm, &path).unwrap(),
+            expected,
+            "{algorithm:?}"
+        );
+        assert!(
+            verify_file(algorithm, &path, expected).unwrap(),
+            "{algorithm:?}"
+        );
     }
 }
 
@@ -164,4 +178,35 @@ fn leaves_existing_export_untouched() {
     assert_eq!(error.kind(), ErrorKind::AlreadyExists);
     assert_eq!(fs::read_to_string(path).unwrap(), "original contents");
     assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 1);
+}
+
+#[test]
+fn verifies_uppercase_digest_and_reports_mismatch() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("bytes.bin");
+    fs::write(&path, [0, 255, 128, 10]).unwrap();
+
+    let expected = "6D6F7836F1E146DC0204AFB5133DAE52FDc05603d8ac2dc793b481b0e0829fd1";
+    assert!(verify_file(HashAlgorithm::Sha256, &path, expected).unwrap());
+
+    fs::write(&path, [0, 255, 128, 11]).unwrap();
+    assert!(!verify_file(HashAlgorithm::Sha256, &path, expected).unwrap());
+}
+
+#[test]
+fn distinguishes_malformed_digests_from_file_errors() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("missing");
+    let valid = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
+    for malformed in ["abc".to_owned(), "GG".repeat(32), format!(" {valid}")] {
+        assert!(matches!(
+            verify_file(HashAlgorithm::Sha256, &path, &malformed),
+            Err(VerifyFileError::MalformedDigest)
+        ));
+    }
+    assert!(matches!(
+        verify_file(HashAlgorithm::Sha256, path, valid),
+        Err(VerifyFileError::Io(error)) if error.kind() == ErrorKind::NotFound
+    ));
 }

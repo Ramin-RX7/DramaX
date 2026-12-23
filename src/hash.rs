@@ -1,6 +1,8 @@
 //! Message and file checksums. MD5 and SHA-1 are for legacy compatibility.
 
 use std::collections::BTreeMap;
+use std::error::Error;
+use std::fmt;
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::path::Path;
@@ -96,6 +98,59 @@ fn update_from_file(path: &Path, hasher: &mut dyn DynDigest) -> io::Result<()> {
             Err(error) => return Err(error),
         }
     }
+}
+
+/// A failure to verify a file against an expected digest.
+#[derive(Debug)]
+pub enum VerifyFileError {
+    /// The expected digest has invalid hex or the wrong length for the algorithm.
+    MalformedDigest,
+    /// The file could not be opened or read.
+    Io(io::Error),
+}
+
+impl fmt::Display for VerifyFileError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::MalformedDigest => formatter
+                .write_str("expected digest must be hexadecimal and match the algorithm's length"),
+            Self::Io(error) => write!(formatter, "could not read file: {error}"),
+        }
+    }
+}
+
+impl Error for VerifyFileError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::MalformedDigest => None,
+            Self::Io(error) => Some(error),
+        }
+    }
+}
+
+/// Compares a file's digest with an expected hexadecimal digest.
+///
+/// Accepts either hex case and returns `false` for a valid digest that differs
+/// from the file's digest.
+///
+/// # Errors
+///
+/// Returns [`VerifyFileError::MalformedDigest`] for invalid hex or a length
+/// that does not match the algorithm. Validation happens before reading the
+/// file. File I/O failures return [`VerifyFileError::Io`].
+pub fn verify_file(
+    algorithm: HashAlgorithm,
+    path: impl AsRef<Path>,
+    expected_hex: &str,
+) -> Result<bool, VerifyFileError> {
+    let mut hasher = algorithm.new_hasher();
+    if expected_hex.len() != hasher.output_size() * 2 {
+        return Err(VerifyFileError::MalformedDigest);
+    }
+    let expected = hex::decode(expected_hex).map_err(|_| VerifyFileError::MalformedDigest)?;
+
+    update_from_file(path.as_ref(), hasher.as_mut()).map_err(VerifyFileError::Io)?;
+    Ok(hasher.finalize().as_ref() == expected.as_slice())
 }
 
 /// File format for exporting one text input's digests.
