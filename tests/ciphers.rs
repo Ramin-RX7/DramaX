@@ -1,4 +1,4 @@
-use dramax::ciphers::{Alphabet, Caesar, Cipher, CipherError, Rot13};
+use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13};
 
 #[test]
 fn caesar_preserves_case_and_leaves_other_characters_in_place() {
@@ -50,6 +50,18 @@ fn custom_alphabet_rejects_empty_and_repeated_characters() {
     assert_eq!(
         Alphabet::new("α🙂α").unwrap_err(),
         CipherError::DuplicateAlphabetCharacter('α')
+    );
+}
+
+#[test]
+fn atbash_matches_known_text_in_both_directions() {
+    assert_eq!(
+        Atbash.encrypt("Hello, World! 123 🐋").unwrap(),
+        "Svool, Dliow! 123 🐋"
+    );
+    assert_eq!(
+        Atbash.decrypt("Svool, Dliow! 123 🐋").unwrap(),
+        "Hello, World! 123 🐋"
     );
 }
 

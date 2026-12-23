@@ -3,9 +3,11 @@
 use std::collections::HashMap;
 use std::{error::Error, fmt};
 
+mod atbash;
 mod caesar;
 mod rot13;
 
+pub use atbash::Atbash;
 pub use caesar::Caesar;
 pub use rot13::Rot13;
 

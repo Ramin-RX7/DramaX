@@ -10,7 +10,7 @@ Build the Rust edition around a reusable library and a thin CLI. Select useful b
 
 | Feature | Required behavior | Status |
 | --- | --- | --- |
-| Classical ciphers | Encrypt and decrypt through the public `Cipher` trait. Document each cipher's key, alphabet, and text handling. | Caesar supports ASCII and custom alphabets. ROT13 is available. |
+| Classical ciphers | Encrypt and decrypt through the public `Cipher` trait. Document each cipher's key, alphabet, and text handling. | Caesar supports ASCII and custom alphabets. ROT13 and Atbash are available. |
 | Message digests | Compute a digest from bytes using an explicitly selected algorithm. Hash text as UTF-8. | Available for MD5, SHA-1, SHA-2, and SHA-3. |
 | Text digest export | Write digests of one UTF-8 text input as labeled plain text or JSON. Require distinct algorithms and create a new destination file. | Available. |
 | File digests and verification | Compute file digests with bounded memory and verify them against an expected digest. Report a malformed digest, a mismatch, and an I/O failure distinctly. | Available. |
