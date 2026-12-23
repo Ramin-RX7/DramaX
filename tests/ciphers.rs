@@ -1,6 +1,29 @@
 use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13, Vigenere};
 
 #[test]
+fn rail_fence_matches_a_three_rail_known_answer() {
+    use dramax::ciphers::RailFence;
+
+    let cipher = RailFence::new(3).unwrap();
+    assert_eq!(
+        cipher.encrypt("WEAREDISCOVEREDFLEEATONCE").unwrap(),
+        "WECRLTEERDSOEEFEAOCAIVDEN"
+    );
+    assert_eq!(
+        cipher.decrypt("WECRLTEERDSOEEFEAOCAIVDEN").unwrap(),
+        "WEAREDISCOVEREDFLEEATONCE"
+    );
+    assert_eq!(cipher.encrypt("a β🙂Z").unwrap(), "aZ 🙂β");
+    assert_eq!(cipher.decrypt("aZ 🙂β").unwrap(), "a β🙂Z");
+    assert_eq!(cipher.encrypt("").unwrap(), "");
+    assert_eq!(
+        RailFence::new(usize::MAX).unwrap().decrypt("hi").unwrap(),
+        "hi"
+    );
+    assert!(matches!(RailFence::new(1), Err(CipherError::InvalidKey(_))));
+}
+
+#[test]
 fn gronsfeld_repeats_digits_and_preserves_leading_zero() {
     use dramax::ciphers::Gronsfeld;
 

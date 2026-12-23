@@ -10,8 +10,10 @@ mod beaufort;
 mod caesar;
 mod gronsfeld;
 mod keyword;
+mod rail_fence;
 mod rot13;
 mod simple_substitution;
+mod transposition;
 mod vigenere;
 
 pub use affine::Affine;
@@ -21,6 +23,7 @@ pub use beaufort::Beaufort;
 pub use caesar::Caesar;
 pub use gronsfeld::Gronsfeld;
 pub use keyword::Keyword;
+pub use rail_fence::RailFence;
 pub use rot13::Rot13;
 pub use simple_substitution::SimpleSubstitution;
 pub use vigenere::Vigenere;
