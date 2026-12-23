@@ -25,7 +25,9 @@ let cipher = Vigenere::new("LEMON").unwrap();
 assert_eq!(cipher.encrypt("Attack at dawn!").unwrap(), "Lxfopv ef rnhr!");
 ```
 
-The cipher library also includes Affine, Simple Substitution, Keyword, Beaufort, Autokey, Gronsfeld, Rail Fence, Columnar Transposition, Polybius.
+The cipher library also includes Affine, Simple Substitution, Keyword, Beaufort, Autokey, Gronsfeld, Rail Fence, Columnar Transposition, Polybius, Playfair.
+
+Rail Fence and Columnar Transposition reorder all Unicode characters, including whitespace. Polybius and Playfair use a 5×5 square and return canonical uppercase plaintext. Playfair preserves filler letters when decrypting.
 
 Export digests of one text input to a new file as labeled plain text or JSON. Plain text follows the order of the selected algorithms. JSON uses algorithm names as object keys.
 

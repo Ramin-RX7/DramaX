@@ -1,6 +1,56 @@
 use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13, Vigenere};
 
 #[test]
+fn playfair_matches_the_standard_known_answer() {
+    use dramax::ciphers::Playfair;
+
+    let cipher = Playfair::new("PLAYFAIREXAMPLE").unwrap();
+    assert_eq!(
+        cipher.encrypt("Hide the gold in the tree stump!").unwrap(),
+        "BMODZBXDNABEKUDMUIXMMOUVIF"
+    );
+    assert_eq!(
+        cipher
+            .decrypt("BM OD ZB XD NA BE KU DM UI XM MO UV IF")
+            .unwrap(),
+        "HIDETHEGOLDINTHETREXESTUMP"
+    );
+}
+
+#[test]
+fn playfair_normalizes_plaintext_and_preserves_fillers() {
+    use dramax::ciphers::Playfair;
+
+    let cipher = Playfair::new("LOGARITHM").unwrap();
+    let ciphertext = cipher.encrypt("Jig, XX!").unwrap();
+    assert_eq!(cipher.decrypt(&ciphertext).unwrap(), "IXIGXQXQ");
+    assert_eq!(cipher.encrypt("").unwrap(), "");
+    assert_eq!(cipher.decrypt("").unwrap(), "");
+    assert!(matches!(
+        cipher.encrypt("Room 2"),
+        Err(CipherError::InvalidInput(_))
+    ));
+}
+
+#[test]
+fn playfair_rejects_malformed_keys_and_ciphertext() {
+    use dramax::ciphers::Playfair;
+
+    assert!(matches!(Playfair::new(""), Err(CipherError::EmptyKey)));
+    assert!(matches!(
+        Playfair::new("12"),
+        Err(CipherError::InvalidKeyCharacter('1'))
+    ));
+    let cipher = Playfair::new("LOGARITHM").unwrap();
+    for invalid in ["A", "A B", "AJ", "A!", "AA"] {
+        assert!(matches!(
+            cipher.decrypt(invalid),
+            Err(CipherError::InvalidInput(_))
+        ));
+    }
+}
+
+#[test]
 fn polybius_matches_keyed_and_unkeyed_coordinate_vectors() {
     use dramax::ciphers::Polybius;
 
