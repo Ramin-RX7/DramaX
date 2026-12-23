@@ -11,11 +11,11 @@ Build the Rust edition around a reusable library and a thin CLI. Select useful b
 | Feature | Required behavior | Status |
 | --- | --- | --- |
 | Classical ciphers | Encrypt and decrypt with an explicit cipher and key. Document the alphabet, case handling, unsupported characters, and invalid keys for each supported cipher. | Planned |
-| Message digests | Compute a digest from bytes using an explicitly selected algorithm. Document text encoding at interfaces that accept text. | Planned |
+| Message digests | Compute a digest from bytes using an explicitly selected algorithm. Hash text as UTF-8. | Available for MD5, SHA-1, SHA-2, and SHA-3. |
 | File digests and verification | Compute file digests with bounded memory and verify them against an expected digest. Report a malformed digest, a mismatch, and an I/O failure distinctly. | Planned |
 | Command-line interface | Expose supported library operations with help text, readable errors, and documented exit codes. | Help and version flags available. Usage errors exit with code 2. Library commands are planned. |
 
-The Cargo package has a library target in `src/lib.rs`, a CLI in `src/main.rs`, and CLI integration tests in `tests/`. The first feature milestone is one classical cipher and one file digest workflow exposed through the library and CLI, with tests for both. Choose the initial algorithms when defining that milestone.
+The Cargo package has a library target in `src/lib.rs`, a CLI in `src/main.rs`, and integration tests in `tests/`. Develop and test the library features first. Begin CLI feature development after the library phase.
 
 ## Code and documentation
 

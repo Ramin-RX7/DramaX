@@ -14,7 +14,9 @@ DramaX is a planned Rust library and command-line tool for working with classica
 
 ## Status
 
-The Cargo package contains a library target and a CLI with help and version flags. Classical ciphers and digest operations are planned. Use stable Rust to build and test the project.
+The Rust library computes text and byte digests with MD5, SHA-1, SHA-2, and SHA-3. MD5 and SHA-1 are provided for legacy checksums. File digests and classical ciphers are planned.
+
+Development is focused on the library. CLI feature development begins after the library phase. Use stable Rust to build and test the project.
 
 ```sh
 cargo run -- --help
