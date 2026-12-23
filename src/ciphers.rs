@@ -3,11 +3,13 @@
 use std::collections::HashMap;
 use std::{error::Error, fmt};
 
+mod affine;
 mod atbash;
 mod caesar;
 mod rot13;
 mod vigenere;
 
+pub use affine::Affine;
 pub use atbash::Atbash;
 pub use caesar::Caesar;
 pub use rot13::Rot13;
@@ -35,6 +37,8 @@ pub enum CipherError {
     EmptyKey,
     /// A character in the key does not belong to the selected alphabet.
     InvalidKeyCharacter(char),
+    /// The key does not satisfy the cipher's structural requirements.
+    InvalidKey(String),
     /// The input text violates a requirement of the configured cipher.
     InvalidInput(String),
 }
@@ -58,6 +62,7 @@ impl fmt::Display for CipherError {
                     "key character {character:?} is outside the alphabet"
                 )
             }
+            Self::InvalidKey(message) => write!(formatter, "invalid cipher key: {message}"),
             Self::InvalidInput(message) => write!(formatter, "invalid cipher input: {message}"),
         }
     }

@@ -1,6 +1,26 @@
 use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13, Vigenere};
 
 #[test]
+fn affine_matches_known_answer_and_validates_inverse() {
+    use dramax::ciphers::Affine;
+
+    let cipher = Affine::new(5, 8).unwrap();
+    assert_eq!(cipher.encrypt("Affine cipher!").unwrap(), "Ihhwvc swfrcp!");
+    assert_eq!(cipher.decrypt("Ihhwvc swfrcp!").unwrap(), "Affine cipher!");
+    assert_eq!(cipher.encrypt("").unwrap(), "");
+    assert!(matches!(Affine::new(2, 0), Err(CipherError::InvalidKey(_))));
+}
+
+#[test]
+fn affine_handles_signed_keys_and_custom_alphabets() {
+    use dramax::ciphers::Affine;
+
+    let cipher = Affine::with_alphabet(-1, -1, Alphabet::new("αβ🙂").unwrap()).unwrap();
+    assert_eq!(cipher.encrypt("αβ-🙂!").unwrap(), "🙂β-α!");
+    assert_eq!(cipher.decrypt("🙂β-α!").unwrap(), "αβ-🙂!");
+}
+
+#[test]
 fn caesar_preserves_case_and_leaves_other_characters_in_place() {
     let cipher = Caesar::new(3);
     assert_eq!(cipher.encrypt("Az, café 🙂!").unwrap(), "Dc, fdié 🙂!");

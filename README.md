@@ -25,6 +25,8 @@ let cipher = Vigenere::new("LEMON").unwrap();
 assert_eq!(cipher.encrypt("Attack at dawn!").unwrap(), "Lxfopv ef rnhr!");
 ```
 
+The cipher library also includes Affine.
+
 Export digests of one text input to a new file as labeled plain text or JSON. Plain text follows the order of the selected algorithms. JSON uses algorithm names as object keys.
 
 Development is focused on the library. CLI feature development begins after the library phase. Use stable Rust to build and test the project.
