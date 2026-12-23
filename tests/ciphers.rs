@@ -1,4 +1,4 @@
-use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13};
+use dramax::ciphers::{Alphabet, Atbash, Caesar, Cipher, CipherError, Rot13, Vigenere};
 
 #[test]
 fn caesar_preserves_case_and_leaves_other_characters_in_place() {
@@ -63,6 +63,51 @@ fn atbash_matches_known_text_in_both_directions() {
         Atbash.decrypt("Svool, Dliow! 123 🐋").unwrap(),
         "Hello, World! 123 🐋"
     );
+}
+
+#[test]
+fn vigenere_matches_the_lemon_vector_in_both_directions() {
+    let cipher = Vigenere::new("LEMON").unwrap();
+    assert_eq!(
+        cipher.encrypt("Attack at dawn!").unwrap(),
+        "Lxfopv ef rnhr!"
+    );
+    assert_eq!(
+        cipher.decrypt("Lxfopv ef rnhr!").unwrap(),
+        "Attack at dawn!"
+    );
+}
+
+#[test]
+fn vigenere_skips_nonletters_when_advancing_the_key() {
+    let cipher = Vigenere::new("bC").unwrap();
+    assert_eq!(cipher.encrypt("A-éa🙂 7A").unwrap(), "B-éc🙂 7B");
+    assert_eq!(cipher.decrypt("B-éc🙂 7B").unwrap(), "A-éa🙂 7A");
+    assert_eq!(cipher.encrypt("").unwrap(), "");
+    assert_eq!(cipher.decrypt("").unwrap(), "");
+}
+
+#[test]
+fn vigenere_uses_the_custom_alphabets_order_for_text_and_key() {
+    let alphabet = Alphabet::new("αβ🙂").unwrap();
+    let cipher = Vigenere::with_alphabet("β🙂", alphabet).unwrap();
+    assert_eq!(cipher.encrypt("α-β🙂Α").unwrap(), "β-ααΑ");
+    assert_eq!(cipher.decrypt("β-ααΑ").unwrap(), "α-β🙂Α");
+}
+
+#[test]
+fn vigenere_validates_keys_against_the_selected_alphabet() {
+    assert!(matches!(Vigenere::new(""), Err(CipherError::EmptyKey)));
+    assert!(matches!(
+        Vigenere::new("a7"),
+        Err(CipherError::InvalidKeyCharacter('7'))
+    ));
+
+    let alphabet = Alphabet::new("aβ🙂").unwrap();
+    assert!(matches!(
+        Vigenere::with_alphabet("A", alphabet),
+        Err(CipherError::InvalidKeyCharacter('A'))
+    ));
 }
 
 #[test]

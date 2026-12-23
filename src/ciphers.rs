@@ -6,10 +6,12 @@ use std::{error::Error, fmt};
 mod atbash;
 mod caesar;
 mod rot13;
+mod vigenere;
 
 pub use atbash::Atbash;
 pub use caesar::Caesar;
 pub use rot13::Rot13;
+pub use vigenere::Vigenere;
 
 const ASCII_ALPHABET_LEN: usize = 26;
 
